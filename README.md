@@ -1,43 +1,38 @@
-# Astro Starter Kit: Minimal
+# Dachs Coffee · Landing demo
 
-```sh
-npm create astro@latest -- --template minimal
-```
+Concepto de landing page para una cafetería de Viña del Mar.
+**Propuesta no oficial**: no está afiliada al negocio ni aprobada por él. La marca y el logo pertenecen a sus dueños.
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+## Qué muestra
 
-## 🚀 Project Structure
+- Un perro salchicha que se estira con el scroll y dibuja el recorrido de la página (SVG + GSAP ScrollTrigger).
+- Hero con fotos rotativas y sticker de premio.
+- Diseño adaptable a móvil y respeto por `prefers-reduced-motion`.
 
-Inside of your Astro project, you'll see the following folders and files:
+## Stack
+
+Astro · GSAP · CSS
+
+## Estado
+
+En desarrollo. Las fotos, la ilustración del perro y las secciones inferiores son de muestra.
+
+## Estructura
 
 ```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
+src/
+├── components/   Hero, Salchicha, Pruebas (secciones de muestra), Footer
+├── data/         cliente.json: textos y enlaces
+├── pages/        index.astro
+└── styles/       paleta y estilos globales
 ```
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+## Desarrollo
 
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
+Requiere Node 22.23.4 o superior.
 
-Any static assets, like images, can be placed in the `public/` directory.
-
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+```sh
+npm install
+npm run dev      # http://localhost:4321
+npm run build    # genera dist/
+```

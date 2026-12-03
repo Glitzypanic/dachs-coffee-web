@@ -1,0 +1,175 @@
+---
+// Perro de prueba: las patas traseras quedan en el navbar y el cuerpo se dibuja por toda la página.
+// Reemplazar los <g> .cola y .cabeza por la ilustración final.
+---
+<div class="hueco" aria-hidden="true">
+  <svg class="salchicha">
+    <path class="cuerpo" />
+    <g class="cola">
+      <rect x="2" y="12" width="6" height="16" rx="3" />
+      <rect x="6" y="20" width="26" height="18" rx="9" />
+      <rect x="12" y="32" width="6" height="14" rx="3" />
+    </g>
+    <g class="cabeza">
+      <rect x="64" y="20" width="22" height="18" rx="9" />
+      <rect x="74" y="32" width="6" height="14" rx="3" />
+      <rect x="70" y="6" width="24" height="20" rx="10" />
+      <rect x="86" y="14" width="13" height="9" rx="4" />
+      <rect x="72" y="8" width="9" height="20" rx="4.5" fill="var(--rosa)" />
+      <circle cx="87" cy="13" r="1.8" fill="var(--crema)" />
+    </g>
+  </svg>
+</div>
+
+<script>
+  import gsap from "gsap";
+  import { ScrollTrigger } from "gsap/ScrollTrigger";
+  gsap.registerPlugin(ScrollTrigger);
+
+  // El recorrido sale de los elementos con data-perro="subraya" o "rodea", en el orden de la página.
+
+  const hueco = document.querySelector<HTMLElement>(".hueco")!;
+  const [svg, cuerpo, cola, cabeza] = [".salchicha", ".cuerpo", ".cola", ".cabeza"].map((s) => hueco.querySelector<SVGElement>(s)!);
+  const linea = cuerpo as SVGPathElement;
+  const estado = { largo: 0 };
+  let total = 0, inicial = 0, u = 1;
+  let costo: number[] = []; // avance del scroll (0 a 1) en que se dibuja cada PASO px de línea
+  const PASO = 10;
+
+  const pintar = () => {
+    linea.style.strokeDasharray = `${estado.largo} ${total + 10}`;
+    const p = linea.getPointAtLength(estado.largo);
+    const a = linea.getPointAtLength(Math.max(0, estado.largo - 8 * u));
+    const angulo = (Math.atan2(p.y - a.y, p.x - a.x) * 180) / Math.PI;
+    const espejo = Math.abs(angulo) > 90 ? -1 : 1; // que no quede de cabeza al ir a la izquierda
+    cabeza.setAttribute("transform", `translate(${p.x} ${p.y}) rotate(${angulo}) scale(${u} ${u * espejo}) translate(-68 -29)`);
+  };
+
+  const trazar = () => {
+    svg.style.height = "0px";
+    const ancho = document.documentElement.clientWidth, alto = document.body.offsetHeight;
+    const r = hueco.getBoundingClientRect();
+    u = r.width / 100;
+    const x = r.left + 28 * u, y = r.top + scrollY + 29 * u;
+    inicial = 40 * u;
+    const margen = 35 * u; // espacio para la cabeza
+    // cada punto: [x, y, dirX, dirY]; sin dirección, se calcula con sus vecinos
+    const pts: number[][] = [[x + inicial, y, 1, 0]];
+    const punto = (px: number, py: number, ...dir: number[]) =>
+      pts.push([Math.min(ancho - margen, Math.max(margen, px)), py, ...dir]);
+
+    // rulo de adorno en los tramos largos
+    const rulo = (hastaX: number, hastaY: number) => {
+      const [ax, ay] = pts[pts.length - 1];
+      if (hastaY - ay < 260 * u) return;
+      const r = 38 * u, mx = (ax + hastaX) / 2, my = (ay + hastaY) / 2;
+      const s = mx > ancho / 2 ? -1 : 1; // el rulo gira hacia el centro
+      punto(mx, my, 0, 1);
+      punto(mx + s * r, my + r, s, 0);
+      punto(mx + s * 2 * r, my, 0, -1);
+      punto(mx + s * r, my - r, -s, 0);
+      punto(mx, my, 0, 1);
+    };
+
+    document.querySelectorAll<HTMLElement>("[data-perro]").forEach((el) => {
+      const rango = document.createRange();
+      rango.selectNodeContents(el); // medidas del texto, no del bloque
+      const t = rango.getBoundingClientRect();
+      const arriba = t.top + scrollY, abajo = t.bottom + scrollY, medio = (arriba + abajo) / 2;
+      const cx = t.left + t.width / 2;
+      const lado = pts[pts.length - 1][0] > cx ? 1 : -1; // por qué lado llega
+      const cerca = cx + (lado * t.width) / 2, lejos = cx - (lado * t.width) / 2;
+      if (el.dataset.perro === "rodea") {
+        const rx = t.width / 2 + 45 * u, ry = t.height / 2 + 30 * u;
+        rulo(cx + lado * rx, medio);
+        punto(cx + lado * rx, medio, 0, 1);
+        punto(cx, medio + ry, -lado, 0);
+        punto(cx - lado * rx, medio, 0, -1);
+        punto(cx, medio - ry, lado, 0);
+        punto(cx + lado * rx * 1.08, medio + 8 * u, 0, 1);
+        punto(cx, medio + ry * 1.35, -lado, 0.2);
+      } else {
+        const bajo = abajo + 12 * u;
+        rulo(cerca, bajo);
+        punto(cerca + lado * 30 * u, bajo - 35 * u, -lado * 0.2, 1);
+        punto(cerca - lado * 20 * u, bajo, -lado, 0);
+        punto(cx, bajo + 7 * u, -lado, 0);
+        punto(lejos, bajo - 3 * u, -lado, 0);
+        punto(lejos - lado * 40 * u, bajo + 35 * u, 0, 1);
+      }
+    });
+
+    // ambos tiradores de un punto van en la misma línea: así no hay esquinas
+    const dir = pts.map((p, i) => {
+      const a = pts[i - 1] ?? p, b = pts[i + 1] ?? p;
+      const [dx, dy] = p.length > 2 ? [p[2], p[3]] : [b[0] - a[0], b[1] - a[1]];
+      const n = Math.hypot(dx, dy) || 1;
+      return [dx / n, dy / n];
+    });
+    let d = `M ${x} ${y} L ${x + inicial} ${y}`;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p = pts[i], q = pts[i + 1];
+      const h = 0.39 * Math.hypot(q[0] - p[0], q[1] - p[1]);
+      d += ` C ${p[0] + dir[i][0] * h} ${p[1] + dir[i][1] * h} ${q[0] - dir[i + 1][0] * h} ${q[1] - dir[i + 1][1] * h} ${q[0]} ${q[1]}`;
+    }
+    linea.setAttribute("d", d);
+    linea.style.strokeWidth = `${18 * u}`;
+    cola.setAttribute("transform", `translate(${x} ${y}) scale(${u}) translate(-28 -29)`);
+    svg.style.height = `${alto}px`;
+    total = linea.getTotalLength();
+    // En qué punto del scroll se dibuja cada trozo: la cabeza queda a media pantalla y,
+    // en los tramos horizontales, cada trozo igual consume algo de scroll para no salir de golpe.
+    const fin = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+    const y0 = linea.getPointAtLength(inicial).y;
+    let masBajo = y0;
+    const ideal: number[] = [];
+    for (let l = inicial; l < total + PASO; l += PASO) {
+      masBajo = Math.max(masBajo, linea.getPointAtLength(l).y);
+      ideal.push(Math.min(fin, Math.max((masBajo - y0) * 0.4, masBajo - innerHeight * 0.55)));
+    }
+    ideal[0] = 0;
+    const minimo = PASO * Math.min(0.22, (0.8 * fin) / (total - inicial)); // scroll mínimo por trozo
+    const antes = [...ideal], despues = [...ideal];
+    for (let i = 1; i < ideal.length; i++) antes[i] = Math.max(ideal[i], antes[i - 1] + minimo);
+    for (let i = ideal.length - 2; i >= 0; i--) despues[i] = Math.min(ideal[i], despues[i + 1] - minimo);
+    costo = ideal.map((_, i) => (antes[i] + despues[i]) / 2);
+    const desde = costo[0], rango = costo[costo.length - 1] - desde;
+    costo = costo.map((c) => (c - desde) / rango);
+  };
+
+  // largo de línea que corresponde a un avance de 0 a 1 del scroll
+  const largoEn = (avance: number) => {
+    const i = costo.findIndex((c) => c >= avance);
+    if (i < 0) return total;
+    if (i === 0) return inicial;
+    const parte = (avance - costo[i - 1]) / (costo[i] - costo[i - 1] || 1);
+    return Math.min(total, inicial + (i - 1 + parte) * PASO);
+  };
+
+  trazar();
+  estado.largo = inicial;
+  pintar();
+
+  gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => {
+    const recorrido = { avance: 0 };
+    const mover = () => {
+      estado.largo = largoEn(recorrido.avance);
+      pintar();
+    };
+    gsap.to(recorrido, {
+      avance: 1,
+      ease: "none",
+      onUpdate: mover,
+      // scrub: segundos que tarda en alcanzar al scroll (más alto = más suave y más lento)
+      scrollTrigger: { start: 0, end: "max", scrub: 1.5, onRefresh: () => { trazar(); mover(); } },
+    });
+    new ResizeObserver(() => ScrollTrigger.refresh()).observe(document.body);
+    document.fonts.ready.then(() => ScrollTrigger.refresh());
+  });
+</script>
+
+<style>
+  .hueco { justify-self: start; width: clamp(60px, 8vw, 110px); aspect-ratio: 2; }
+  .salchicha { position: absolute; top: 0; left: 0; width: 100%; overflow: hidden; z-index: 10; pointer-events: none; fill: var(--azul); }
+  .cuerpo { fill: none; stroke: var(--azul); }
+</style>

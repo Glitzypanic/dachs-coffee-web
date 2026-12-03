@@ -1,0 +1,13 @@
+:root {
+  --azul: #222f52;  /* foto de perfil */
+  --rosa: #ffe4dd;  /* foto de perfil */
+  --crema: #fff9ed; /* portada destacado "Promos" */
+  --titular: "Anton", Impact, sans-serif;
+}
+
+body {
+  margin: 0;
+  background: var(--rosa);
+  color: var(--azul);
+  font-family: system-ui, sans-serif;
+}

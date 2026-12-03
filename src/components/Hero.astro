@@ -1,0 +1,71 @@
+---
+import c from "../data/cliente.json";
+import Salchicha from "./Salchicha.astro";
+
+// estrella de 20 puntas para el borde del sticker
+const estrella = `polygon(${Array.from({ length: 40 }, (_, i) => {
+  const r = i % 2 ? 43 : 50, a = (i * Math.PI) / 20;
+  return `${(50 + r * Math.cos(a)).toFixed(2)}% ${(50 + r * Math.sin(a)).toFixed(2)}%`;
+})})`;
+---
+<header>
+  <Salchicha />
+  <strong>{c.nombre}</strong>
+  <a class="boton" href={c.mapa}>Visítanos</a>
+</header>
+
+<main>
+  <h1 data-perro="subraya">{c.eslogan}</h1>
+
+  <div class="marco">
+    <a class="boton flotante" href={c.mapa}>Cómo llegar</a>
+    <div class="sticker"><p style={{ clipPath: estrella }}><span aria-hidden="true">★★★</span>{c.premio}</p></div>
+    <div class="fotos">
+      {c.fotos.map((src, i) => <img class:list={["foto", { activa: i === 0 }]} src={src} alt="" />)}
+      <img class="logo" src={c.logo} alt={`Logo de ${c.nombre}`} />
+    </div>
+  </div>
+
+  <p class="bajada" data-perro="subraya">{c.bajada}</p>
+</main>
+
+<script>
+  const fotos = document.querySelectorAll(".foto");
+  let i = 0;
+  if (fotos.length > 1 && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    setInterval(() => {
+      fotos[i].classList.remove("activa");
+      i = (i + 1) % fotos.length;
+      fotos[i].classList.add("activa");
+    }, 1800);
+  }
+</script>
+
+<style>
+  header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 1rem; padding: 1rem 4vw; }
+  a { color: inherit; text-decoration: none; }
+  header strong { font: 1.5rem var(--titular); text-transform: uppercase; }
+  header .boton { justify-self: end; }
+  .boton { background: var(--azul); color: var(--crema); padding: 0.7rem 1.2rem; border-radius: 99px; font-weight: 700; font-size: 0.85rem; text-transform: uppercase; white-space: nowrap; }
+  main { padding: 0 4vw 4rem; text-align: center; }
+  h1 { margin: 2vw 0 0; font: 400 clamp(3.5rem, 8.6vw, 11rem)/1.05 var(--titular); text-transform: uppercase; text-wrap: balance; }
+  .marco { position: relative; margin-top: 5rem; }
+  /* la sombra va en el contenedor: clip-path recortaría una box-shadow */
+  .sticker { position: absolute; z-index: 11; top: 2rem; right: -2.5vw; width: clamp(9rem, 17vw, 16rem); aspect-ratio: 1; rotate: 9deg; filter: drop-shadow(0 6px 12px #0004); }
+  .sticker p { display: grid; place-content: center; box-sizing: border-box; height: 100%; margin: 0; padding: 17%; background: radial-gradient(circle at 35% 30%, #ffe9a3, #e9bd45 55%, #c8941f); color: #111; font: clamp(0.8rem, 1.45vw, 1.35rem)/1.15 var(--titular); text-transform: uppercase; text-wrap: balance; }
+  .flotante { position: absolute; top: 0; left: 50%; translate: -50% -50%; z-index: 1; border: 3px solid var(--rosa); }
+  .fotos { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 1.5rem; }
+  .foto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.4s; }
+  .activa { opacity: 1; }
+  .logo { position: absolute; top: 50%; left: 50%; translate: -50% -50%; width: min(40%, 22rem); aspect-ratio: 1; border-radius: 50%; }
+  .sticker span { letter-spacing: 0.15em; }
+  .bajada { max-width: 40ch; margin: 2rem auto 0; font: clamp(1.5rem, 2.8vw, 2.8rem)/1.15 var(--titular); text-transform: uppercase; }
+
+  @media (max-width: 600px) {
+    header { grid-template-columns: auto 1fr auto; gap: 0.5rem; }
+    header strong { font-size: 1.2rem; }
+    .fotos { aspect-ratio: 4 / 5; }
+    .logo { width: 65%; }
+    .sticker { top: 1.25rem; width: 8.5rem; right: -3vw; }
+  }
+</style>

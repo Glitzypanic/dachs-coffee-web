@@ -1,16 +1,24 @@
 ---
+import "../styles/global.css";
+import Hero from "../components/Hero.astro";
+import Footer from "../components/Footer.astro";
+import Pruebas from "../components/Pruebas.astro";
+import c from "../data/cliente.json";
 ---
 
-<html lang="en">
+<html lang="es">
 	<head>
 		<meta charset="utf-8" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<link rel="icon" href="/favicon.ico" />
 		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
+		<meta name="robots" content="noindex" />
+		<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&display=swap" />
+		<title>{c.nombre} — Propuesta no oficial</title>
 	</head>
 	<body>
-		<h1>Astro</h1>
+		<Hero />
+		<Pruebas />
+		<Footer />
 	</body>
 </html>

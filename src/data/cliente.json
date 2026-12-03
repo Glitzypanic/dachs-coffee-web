@@ -1,0 +1,20 @@
+{
+  "nombre": "Dachs Coffee",
+  "eslogan": "Coffee, Brunch & Dogs",
+  "bajada": "La primera cafetería de perros salchicha de Viña del Mar.",
+  "premio": "1er lugar 2026, mejor empanada de autor de Viña del Mar",
+  "direccion": "2 Oriente 514, local 1, Viña del Mar",
+  "horario": "POR CONFIRMAR",
+  "instagram": "https://www.instagram.com/dachs_coffee/",
+  "tiktok": "https://www.tiktok.com/@dachs_coffee",
+  "mapa": "https://maps.app.goo.gl/gDSz1uUR5UvyEy6S7",
+  "whatsapp": "POR CONFIRMAR",
+  "logo": "/logo.png",
+  "fotos": ["/fotos/1.svg", "/fotos/2.svg", "/fotos/3.svg"],
+  "carrito": {
+    "titulo": "Lleva Dachs a tu evento",
+    "texto": "POR CONFIRMAR",
+    "mensaje": "Hola Dachs, quiero cotizar la barra móvil. Fecha: / Lugar: / N° de personas: / Tipo de evento:",
+    "fotos": []
+  }
+}

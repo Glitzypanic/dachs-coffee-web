@@ -1,0 +1,19 @@
+---
+import c from "../data/cliente.json";
+---
+<footer>
+  <strong>{c.nombre}</strong>
+  <span>{c.direccion}</span>
+  <nav>
+    <a href={c.instagram}>Instagram</a>
+    <a href={c.tiktok}>TikTok</a>
+  </nav>
+</footer>
+<p class="no-oficial">Propuesta no oficial</p>
+
+<style>
+  footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; padding: 2.5rem 4vw 4rem; background: var(--azul); color: var(--rosa); }
+  nav { display: flex; gap: 1rem; }
+  a { color: inherit; }
+  .no-oficial { position: fixed; right: 0.75rem; bottom: 0.75rem; z-index: 20; margin: 0; padding: 0.35rem 0.7rem; border-radius: 99px; background: var(--crema); border: 1px solid var(--azul); font-size: 0.7rem; }
+</style>
